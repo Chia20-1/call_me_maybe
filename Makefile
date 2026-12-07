@@ -1,19 +1,14 @@
-export PATH := $(PATH):$(HOME)/.local/bin
+FUNCTION_PATH = data/input/functions_definition.json
+INPUT_PATH = data/input/function_calling_tests.json
+OUTPUT_PATH = data/output/function_calling_results.json
 
-uv:
-	@if command -v uv >/dev/null 2>&1; then \
-		echo "Status: uv is already available."; \
-	else \
-		echo "Status: uv not found; installing it..."; \
-		curl -LsSf https://astral.sh/uv/install.sh | \
-			UV_UNMANAGED_INSTALL="$(HOME)/.local/bin" sh || exit 1; \
-		command -v uv >/dev/null 2>&1 || { echo "uv installation failed" >&2; exit 1; }; \
-	fi
-
-install: uv
+install:
 	uv sync
 
-run: install
-	uv run python -m src
+run:
+	uv run python -m src \
+		--functions_definition $(FUNCTION_PATH) \
+		--input $(INPUT_PATH) \
+		--output $(OUTPUT_PATH)
 
-.PHONY: install uv
+.PHONY: install run
