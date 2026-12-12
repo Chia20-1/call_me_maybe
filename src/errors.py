@@ -1,0 +1,4 @@
+class ParserError(Exception):
+    """
+    """
+    pass
