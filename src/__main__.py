@@ -26,3 +26,7 @@ def main() -> None:
     """
     """
     parser = parse_arguments()
+
+
+if __name__ == "__main__":
+    main()
