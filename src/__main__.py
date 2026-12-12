@@ -25,7 +25,7 @@ def parse_arguments() -> Any:
 def main() -> None:
     """
     """
-    parser = parse_arguments()
+    args = parse_arguments()
 
 
 if __name__ == "__main__":
