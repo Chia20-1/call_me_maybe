@@ -32,8 +32,8 @@ def main() -> None:
         args = parse_arguments()
         functions = load_functions(args.function_definition)
         prompts = load_prompts(args.input)
-        print(len(functions))
-        print(len(prompts))
+        from llm_sdk import Small_LLM_Model
+        model = Small_LLM_Model(model_name="Qwen/Qwen3-0.6B")
     except ParserError as error:
         print(error, file=stderr)
         exit(1)
