@@ -1,5 +1,5 @@
 import json
-from pydantic import TypeAdapter
+from pydantic import TypeAdapter, ValidationError
 from .models import FunctionDefinition, PromptInput
 from .errors import ParserError
 
@@ -31,14 +31,14 @@ def load_functions(path: str) -> list[FunctionDefinition]:
         raise ParserError(f"Invalid JSON in {path}: {exc}") from exc
 
     if not isinstance(raw, list):
-        raise ParserError(
-            "Functions definition file must contain a JSON array"
-        )
+        raise ParserError(f"Expected a JSON array in {path}")
     if not raw:
-        raise ParserError(
-            "Functions definition file is empty"
-        )
-    return adapter.validate_python(raw)
+        raise ParserError(f"Expected a non-empty JSON array in {path}")
+    
+    try:
+        return adapter.validate_python(raw)
+    except ValidationError as exc:
+        raise ParserError(f"Invalid data in {path}: {exc}") from exc
 
 
 def load_prompts(path: str) -> list[PromptInput]:
@@ -67,11 +67,11 @@ def load_prompts(path: str) -> list[PromptInput]:
         raise ParserError(f"Invalid JSON in {path}: {exc}") from exc
     
     if not isinstance(raw, list):
-        raise ParserError(
-            "Function calling tests file must contain a JSON array"
-        )
+        raise ParserError(f"Expected a JSON array in {path}")
     if not raw:
-        raise ParserError(
-            "Function calling tests file is empty"
-        )
-    return adapter.validate_python(raw)
+        raise ParserError(f"Expected a non-empty JSON array in {path}")
+    
+    try:
+        return adapter.validate_python(raw)
+    except ValidationError as exc:
+        raise ParserError(f"Invalid data in {path}: {exc}") from exc

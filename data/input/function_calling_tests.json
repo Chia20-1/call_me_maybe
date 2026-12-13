@@ -12,6 +12,15 @@
         "prompt": "Reverse the word hippopotamus."
     },
     {
-        "prompt": "Is 2 an even number?"
+        "prompt": "Reverse the word ReVerS3."
+    },
+    {
+        "prompt": "Say hello to Chia?"
+    },
+    {
+        "prompt": "Is 3 an even integer?"
+    },
+    {
+        "prompt": "Is 3 an even number?"
     }
 ]

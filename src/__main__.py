@@ -1,6 +1,9 @@
 import argparse
 from pathlib import Path
 from typing import Any
+from sys import stderr
+from .loaders import load_functions, load_prompts
+from .errors import ParserError
 
 
 def parse_arguments() -> Any:
@@ -25,8 +28,15 @@ def parse_arguments() -> Any:
 def main() -> None:
     """
     """
-    args = parse_arguments()
-
+    try:
+        args = parse_arguments()
+        functions = load_functions(args.function_definition)
+        prompts = load_prompts(args.input)
+        print(len(functions))
+        print(len(prompts))
+    except ParserError as error:
+        print(error, file=stderr)
+        exit(1)
 
 if __name__ == "__main__":
     main()
