@@ -28,6 +28,7 @@
 
    ```sh
    export UV_CACHE_DIR="$HOME/goinfre/.uv_cache"
+   export HF_HOME="/goinfre/.cache/huggingface"
    ```
 
 ### Run the project
