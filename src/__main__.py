@@ -2,8 +2,9 @@ import argparse
 from pathlib import Path
 from typing import Any
 from sys import stderr
-from .loaders import load_functions, load_prompts
 from .errors import ParserError
+from .loaders import load_functions, load_prompts
+from .prompt import build_prompt
 
 
 def parse_arguments() -> Any:
@@ -32,6 +33,9 @@ def main() -> None:
         args = parse_arguments()
         functions = load_functions(args.function_definition)
         prompts = load_prompts(args.input)
+        for case in prompts:
+            model_prompt = build_prompt(case.prompt, functions)
+            print(model_prompt)
         from llm_sdk import Small_LLM_Model
         model = Small_LLM_Model(model_name="Qwen/Qwen3-0.6B")
     except ParserError as error:
