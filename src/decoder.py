@@ -10,7 +10,7 @@ def generate_greedy(
 
     for _ in range(max_new_tokens):
         logits = model.get_logits_from_input_ids(input_ids)
-        next_id = max(range(len(logits)), key=logits._getitem__)
+        next_id = max(range(len(logits)), key=logits.__getitem__)
         input_ids.append(next_id)
     
     return model.decode(input_ids[prompt_length:])
