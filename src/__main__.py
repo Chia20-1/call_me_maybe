@@ -5,6 +5,7 @@ from sys import stderr
 from .errors import ParserError
 from .loaders import load_functions, load_prompts
 from .prompt import build_prompt
+from .decoder import generate_greedy
 
 
 def parse_arguments() -> Any:
@@ -33,11 +34,11 @@ def main() -> None:
         args = parse_arguments()
         functions = load_functions(args.function_definition)
         prompts = load_prompts(args.input)
-        for case in prompts:
-            model_prompt = build_prompt(case.prompt, functions)
-            print(model_prompt)
         from llm_sdk import Small_LLM_Model
         model = Small_LLM_Model(model_name="Qwen/Qwen3-0.6B")
+        for case in prompts:
+            model_prompt = build_prompt(case.prompt, functions)
+            print(repr(generate_greedy(model, model_prompt, max_new_tokens=3)))
     except ParserError as error:
         print(error, file=stderr)
         exit(1)
