@@ -38,7 +38,7 @@ def main() -> None:
         model = Small_LLM_Model(model_name="Qwen/Qwen3-0.6B")
         for case in prompts:
             model_prompt = build_prompt(case.prompt, functions)
-            print(repr(generate_greedy(model, model_prompt, max_new_tokens=3)))
+            print(repr(generate_greedy(model, model_prompt, max_new_tokens=80)))
     except ParserError as error:
         print(error, file=stderr)
         exit(1)
