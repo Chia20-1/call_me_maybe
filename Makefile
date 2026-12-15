@@ -7,7 +7,7 @@ install:
 
 run:
 	uv run python -m src \
-		--function_definition $(FUNCTION_PATH) \
+		--functions_definition $(FUNCTION_PATH) \
 		--input $(INPUT_PATH) \
 		--output $(OUTPUT_PATH)
 

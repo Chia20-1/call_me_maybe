@@ -13,7 +13,7 @@ def parse_arguments() -> Any:
     """
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "--function_definition",
+        "--functions_definition",
         default="data/input/functions_definition.json"
     )
     parser.add_argument(
@@ -32,7 +32,7 @@ def main() -> None:
     """
     try:
         args = parse_arguments()
-        functions = load_functions(args.function_definition)
+        functions = load_functions(args.functions_definition)
         prompts = load_prompts(args.input)
         from llm_sdk import Small_LLM_Model
         model = Small_LLM_Model(model_name="Qwen/Qwen3-0.6B")
