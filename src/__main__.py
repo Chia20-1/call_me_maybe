@@ -1,16 +1,14 @@
 import argparse
+import json
 from pathlib import Path
-from typing import Any
 from sys import stderr
-from .errors import ParserError
+
+from .generation import generate_response
 from .loaders import load_functions, load_prompts
-from .prompt import build_prompt
-from .decoder import generate_greedy
 
 
-def parse_arguments() -> Any:
-    """
-    """
+def parse_arguments() -> argparse.Namespace:
+    """Parse input and output file paths."""
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--functions_definition",
@@ -22,26 +20,34 @@ def parse_arguments() -> Any:
     )
     parser.add_argument(
         "--output",
-        default="data/output/function_calling_results.json"
+        default="data/output/function_calls.json"
     )
     return parser.parse_args()
 
 
 def main() -> None:
-    """
-    """
+    """Generate one call per request and write a single JSON array."""
     try:
         args = parse_arguments()
         functions = load_functions(args.functions_definition)
         prompts = load_prompts(args.input)
         from llm_sdk import Small_LLM_Model
+
         model = Small_LLM_Model(model_name="Qwen/Qwen3-0.6B")
+        results = []
         for case in prompts:
-            model_prompt = build_prompt(case.prompt, functions)
-            print(repr(generate_greedy(model, model_prompt, max_new_tokens=80)))
-    except ParserError as error:
-        print(error, file=stderr)
-        exit(1)
+            response = generate_response(model, case.prompt, functions)
+            results.append(response.model_dump())
+            print(response.model_dump_json())
+
+        output = Path(args.output)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        content = json.dumps(results, indent=2, allow_nan=False)
+        output.write_text(content + "\n", encoding="utf-8")
+    except Exception as error:
+        print(f"Error: {error}", file=stderr)
+        raise SystemExit(1)
+
 
 if __name__ == "__main__":
     main()

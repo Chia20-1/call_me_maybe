@@ -34,7 +34,7 @@ def load_functions(path: str) -> list[FunctionDefinition]:
         raise ParserError(f"Expected a JSON array in {path}")
     if not raw:
         raise ParserError(f"Expected a non-empty JSON array in {path}")
-    
+
     try:
         return adapter.validate_python(raw)
     except ValidationError as exc:
@@ -65,12 +65,12 @@ def load_prompts(path: str) -> list[PromptInput]:
         raise ParserError(f"Function calling test file not found: {path}")
     except json.JSONDecodeError as exc:
         raise ParserError(f"Invalid JSON in {path}: {exc}") from exc
-    
+
     if not isinstance(raw, list):
         raise ParserError(f"Expected a JSON array in {path}")
     if not raw:
         raise ParserError(f"Expected a non-empty JSON array in {path}")
-    
+
     try:
         return adapter.validate_python(raw)
     except ValidationError as exc:

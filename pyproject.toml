@@ -11,6 +11,14 @@ dependencies = [
 [tool.uv.sources]
 llm-sdk = { path = "llm_sdk" }
 
+[tool.mypy]
+mypy_path = "llm_sdk"
+
+# Use the provided SDK's type hints without linting its internals.
+[[tool.mypy.overrides]]
+module = "llm_sdk"
+follow_imports = "silent"
+
 [dependency-groups]
 dev = [
     "flake8>=7.4.1",
