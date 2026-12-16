@@ -33,17 +33,19 @@ def main() -> None:
         prompts = load_prompts(args.input)
         from llm_sdk import Small_LLM_Model
 
-        model = Small_LLM_Model(model_name="Qwen/Qwen3-0.6B")
+        model = Small_LLM_Model(
+            model_name="Qwen/Qwen3-0.6B"
+        )
         results = []
         for case in prompts:
             response = generate_response(model, case.prompt, functions)
             results.append(response.model_dump())
-            print(response.model_dump_json())
 
         output = Path(args.output)
         output.parent.mkdir(parents=True, exist_ok=True)
         content = json.dumps(results, indent=2, allow_nan=False)
         output.write_text(content + "\n", encoding="utf-8")
+        print(f"JSON output successfully written to {output}")
     except Exception as error:
         print(f"Error: {error}", file=stderr)
         raise SystemExit(1)
