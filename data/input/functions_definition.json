@@ -61,5 +61,17 @@
         "returns": {
             "type": "boolean"
         }
+    },
+    {
+        "name": "fn_set_light",
+        "description": "Turn the light on or off. Set enabled to true to turn it on or false to turn it off.",
+        "parameters": {
+            "enabled": {
+                "type": "boolean"
+            }
+        },
+        "returns": {
+            "type": "boolean"
+        }
     }
 ]

@@ -59,10 +59,16 @@ Constrained decoding restricts the tokens that the model can select during gener
 
 ![During inference, Qwen scores possible next tokens. The decoder selects the highest-scoring allowed token and repeats until the function call is complete.](asset/constrained-decoding.png)
 
-The `choose()` function uses **implicit logit masking**. When it compares
-token scores (logits), it considers only allowed tokens. This has the same
-effect as setting all other scores to negative infinity before selecting
-the token with the highest score.
+The `choose()` function uses **constrained greedy decoding**. When several
+token IDs are valid, it compares only their logits and selects the ID
+with the highest score.
+
+```python
+token_id = max(allowed, key=logits.__getitem__)
+```
+
+The `allowed` set excludes invalid token IDs from the comparison.
+The function leaves the model's logits unchanged.
 
 ## How the program builds a function call
 

@@ -36,7 +36,7 @@ def choose(model: "Small_LLM_Model", prompt: str, options: list[str]) -> str:
     }
     position = 0
     while len(candidates) > 1:
-        allowed = {ids[position] for ids in candidates.values()}
+        allowed = {token_ids[position] for token_ids in candidates.values()}
         if len(allowed) == 1:
             token_id = next(iter(allowed))
         else:
@@ -45,10 +45,13 @@ def choose(model: "Small_LLM_Model", prompt: str, options: list[str]) -> str:
             token_id = max(allowed, key=logits.__getitem__)
 
         input_ids.append(token_id)
-        candidates = {
-            option: ids for option, ids in candidates.items()
-            if ids[position] == token_id
-        }
+        filtered = {}
+
+        for option, ids in candidates.items():
+            if ids[position] == token_id:
+                filtered[option] = ids
+
+        candidates = filtered
         position += 1
 
     return next(iter(candidates))
