@@ -1,18 +1,33 @@
 import json
 import re
 from typing import TYPE_CHECKING
-
 import numpy as np
-
 from .models import FunctionCallOutput, FunctionDefinition, ParameterType
 from .prompt import build_prompt
+
 
 if TYPE_CHECKING:
     from llm_sdk import Small_LLM_Model
 
 
 def choose(model: "Small_LLM_Model", prompt: str, options: list[str]) -> str:
-    """Choose between complete alternatives, including multi-token names."""
+    """
+    Select an option using constrained decoding.
+
+    Restrict each token selection to tokens that match the remaining
+    options. Continue until only one option remains.
+
+    Args:
+        model: Language model used to encode text and predict tokens.
+        prompt: Input text provided to the model.
+        options: List of permitted output strings.
+
+    Returns:
+        The selected option.
+
+    Raises:
+        ValueError: If the list of options is empty.
+    """
     if not options:
         raise ValueError("Expected at least one option")
     input_ids = model.encode(prompt).flatten().tolist()
@@ -42,7 +57,19 @@ def choose(model: "Small_LLM_Model", prompt: str, options: list[str]) -> str:
 def read_number(
     model: "Small_LLM_Model", prompt: str, kind: ParameterType
 ) -> int | float:
-    """Choose one digit or punctuation mark at a time using Qwen's tokens."""
+    """Generate a valid JSON number one character at a time.
+
+    Args:
+        model: Language model used to predict tokens.
+        prompt: Input text provided to the model.
+        kind: Expected numeric type, either "integer" or "number".
+
+    Returns:
+        An integer or floating-point value.
+
+    Raises:
+        ValueError: If generation exceeds the limit.
+    """
     # Qwen encodes the space and minus sign together in a negative number.
     text = choose(model, prompt, [" ", " -"]).strip()
     prompt += " "
@@ -73,7 +100,21 @@ STRING_END = re.compile('(' + CONTENT + r'")(?:,|}}?)?\s*')
 def read_string(
     model: "Small_LLM_Model", prompt: str, max_tokens: int = 128
 ) -> str:
-    """Accept only valid JSON string prefixes, stopping at a closing quote."""
+    """
+    Generate a valid JSON string using constrained decoding.
+
+    Args:
+        model: Language model used to predict and decode tokens.
+        prompt: Input text provided to the model.
+        max_tokens: Maximum number of tokens to generate.
+
+    Returns:
+        The decoded string without the surrounding JSON quotes.
+
+    Raises:
+        ValueError: If no valid token is available or generation
+            exceeds the token limit.
+    """
     input_ids = model.encode(prompt).flatten().tolist()
     generated: list[int] = []
 
@@ -106,7 +147,25 @@ def generate_response(
     request: str,
     functions: list[FunctionDefinition],
 ) -> FunctionCallOutput:
-    """Choose a function, then fill its parameters in definition order."""
+    """
+    Select a function and generate its arguments.
+
+    Generate argument values in the order specified by the function
+    definition. Restrict each value to its declared parameter type.
+
+    Args:
+        model: Language model used for constrained decoding.
+        request: Original user request.
+        functions: List of available function definitions.
+
+    Returns:
+        A function call containing the original request, selected
+        function name, and generated arguments.
+
+    Raises:
+        ValueError: If the function list is empty, function names
+            are duplicated, or argument generation fails.
+    """
     prompt = build_prompt(request, functions)
     # Include the closing quote to distinguish names like "add" and "add_all".
     options = {

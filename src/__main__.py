@@ -2,13 +2,21 @@ import argparse
 import json
 from pathlib import Path
 from sys import stderr
-
 from .generation import generate_response
 from .loaders import load_functions, load_prompts
 
 
 def parse_arguments() -> argparse.Namespace:
-    """Parse input and output file paths."""
+    """
+    Parse file paths from the command line.
+
+    Returns:
+        A namespace containing the functions_definition, input, and output
+        paths.
+
+    Raises:
+        SystemExit: If the user requests help or supplies invalid arguments.
+    """
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--functions_definition",
@@ -26,7 +34,13 @@ def parse_arguments() -> argparse.Namespace:
 
 
 def main() -> None:
-    """Generate one call per request and write a single JSON array."""
+    """
+    Generate one function call per prompt and write the calls as a JSON array.
+
+    Raises:
+        SystemExit: If argument parsing exits or the pipeline fails. Pipeline
+            failures print an error to stderr and exit with status 1.
+    """
     try:
         args = parse_arguments()
         functions = load_functions(args.functions_definition)
